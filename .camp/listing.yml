@@ -1,0 +1,20 @@
+# camp listing manifest — descriptive content for your plugin's page.
+# Edit freely and commit; camp ingests this file at each tagged release.
+# Schema: https://camp-registry.org/schema/listing.schema.json
+name: tiny_chemjax
+summary: A TinyMCE editor plugin for Moodle that provides a dialog for inserting ChemJax chemistry notation with live preview support.
+description: |
+  Adds a TinyMCE dialog for inserting ChemJax chemistry notation with a live
+  preview of the rendered formula. Pairs with the `filter_chemjax` text
+  filter, which renders the same notation wherever the content is displayed.
+labels:
+  # Required disclosure labels — pick all that apply (RFC §4.7):
+  #   fully-free | freemium | paid-service | external-account
+  #   donation-supported | commercial-support-available
+  - fully-free
+# screenshots:
+#   - path: .camp/screenshots/overview.png
+#     caption: Main view
+# links:
+#   docs: https://…
+#   issues: https://…
