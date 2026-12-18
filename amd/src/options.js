@@ -28,6 +28,7 @@ import {pluginName} from 'tiny_chemjax/common';
 const rendererUrlName = getPluginOptionName(pluginName, 'rendererurl');
 const mathjaxUrlName = getPluginOptionName(pluginName, 'mathjaxurl');
 const bondlenName = getPluginOptionName(pluginName, 'bondlen');
+const pubchemName = getPluginOptionName(pluginName, 'pubchem');
 
 /**
  * Register the options for the Tiny ChemJax plugin.
@@ -40,6 +41,7 @@ export const register = (editor) => {
     registerOption(rendererUrlName, {processor: 'string', "default": ''});
     registerOption(mathjaxUrlName, {processor: 'string', "default": ''});
     registerOption(bondlenName, {processor: 'number', "default": 20});
+    registerOption(pubchemName, {processor: 'boolean', "default": false});
 };
 
 /**
@@ -65,3 +67,11 @@ export const getMathjaxUrl = (editor) => editor.options.get(mathjaxUrlName);
  * @returns {number}
  */
 export const getBondlen = (editor) => editor.options.get(bondlenName);
+
+/**
+ * Whether the PubChem compound lookup is offered in the dialog.
+ *
+ * @param {TinyMCE} editor
+ * @returns {boolean}
+ */
+export const isPubchemEnabled = (editor) => editor.options.get(pubchemName);

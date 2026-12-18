@@ -25,7 +25,7 @@
 
 namespace tiny_chemjax\privacy;
 
-use core_privacy\local\metadata\null_provider;
+use core_privacy\local\metadata\collection;
 
 /**
  * Privacy provider for tiny_chemjax.
@@ -35,14 +35,18 @@ use core_privacy\local\metadata\null_provider;
  * @copyright  2026 Adam Jenkins <adam@wisecat.net>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class provider implements null_provider {
+class provider implements \core_privacy\local\metadata\provider {
     /**
-     * Get the language string identifier with the component's language
-     * file to explain why this plugin stores no data.
+     * Describe the data this plugin sends out. Nothing is stored; the compound lookup sends the
+     * name the author types, from the author's browser, to PubChem.
      *
-     * @return  string
+     * @param collection $collection
+     * @return collection
      */
-    public static function get_reason(): string {
-        return 'privacy:metadata';
+    public static function get_metadata(collection $collection): collection {
+        $collection->add_external_location_link('pubchem', [
+            'compoundname' => 'privacy:metadata:pubchem:compoundname',
+        ], 'privacy:metadata:pubchem');
+        return $collection;
     }
 }

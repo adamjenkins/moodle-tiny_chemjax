@@ -34,19 +34,36 @@
     * source - initial notation (may be empty)
     * isupdating - whether an existing selection is being edited
     * rendererurl - URL of the filter_chemjax renderer page
+    * pubchem - whether to offer the PubChem compound lookup
 
     Example context (json):
     {
         "elementid": "exampleId",
         "source": "\\cjx{CH_3 -CH_3}",
         "isupdating": false,
-        "rendererurl": "https://example.com/filter/chemjax/renderer.html"
+        "rendererurl": "https://example.com/filter/chemjax/renderer.html",
+        "pubchem": true
     }
 }}
 {{< core/modal }}
     {{$title}}{{#str}} dialogtitle, tiny_chemjax {{/str}}{{/title}}
     {{$body}}
         <form class="mform" id="{{uniqid}}">
+            {{#pubchem}}
+            <div class="mb-3 tiny_chemjax_lookup">
+                <label for="{{elementid}}_tiny_chemjax_compound">{{#str}} lookuplabel, tiny_chemjax {{/str}}</label>
+                <div class="input-group">
+                    <input type="text" class="form-control tiny_chemjax_compound" id="{{elementid}}_tiny_chemjax_compound"
+                        placeholder="{{#str}} lookupplaceholder, tiny_chemjax {{/str}}" autocomplete="off"
+                        aria-describedby="{{elementid}}_tiny_chemjax_lookuphelp {{elementid}}_tiny_chemjax_lookupstatus">
+                    <button type="button" class="btn btn-primary" data-action="lookup">
+                        <i class="icon fa fa-magnifying-glass fa-fw" aria-hidden="true"></i>{{#str}} lookupbutton, tiny_chemjax {{/str}}
+                    </button>
+                </div>
+                <small class="form-text text-muted d-block" id="{{elementid}}_tiny_chemjax_lookuphelp">{{#str}} lookuphelp, tiny_chemjax {{/str}}</small>
+                <div class="small mt-1 tiny_chemjax_lookupstatus" id="{{elementid}}_tiny_chemjax_lookupstatus" role="status" aria-live="polite"></div>
+            </div>
+            {{/pubchem}}
             <div class="mb-3">
                 <span class="d-block mb-1" id="{{elementid}}_tiny_chemjax_templateslabel">{{#str}} templateslabel, tiny_chemjax {{/str}}</span>
                 <div class="d-flex gap-1 flex-wrap tiny_chemjax_templates" role="group"

@@ -13,6 +13,12 @@ All notable changes to the ChemJax TinyMCE plugin will be documented in this fil
 - Bond and snippet palette that inserts at the cursor: single, double and triple bonds, up and
   down bonds, a 30° bond, a relative 60° bond, a branch, a benzene ring, a subscript and a charge
 - English and Japanese strings for the new controls
+- "Find a compound": PubChem name lookup that draws the compound as editable ChemJax notation,
+  with an admin setting to switch it off and a privacy provider declaring PubChem
+
+### Fixed
+
+- Help example 1 used `#[2]` (triple bond) for the methyl branch; now `-[2]`
 
 ## [0.1.0] - 2026-07-16
 

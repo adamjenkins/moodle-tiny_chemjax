@@ -10,6 +10,8 @@ A TinyMCE editor plugin for Moodle that provides a dialog for inserting ChemJax 
   3-methylbutanoic acid, benzene, cyclohexane, a skeletal formula, a ring, tryptophan)
 - Bond and snippet palette: insert single, double and triple bonds, angled bonds, a branch,
   a benzene ring, a subscript or a charge at the cursor, with the preview updating as you go
+- Find a compound: type a name (aspirin, caffeine, testosterone...) and its structure is drawn
+  from PubChem as editable ChemJax notation
 - Integration with the ChemJax filter for consistent rendering across Moodle
 
 ## Requirements
@@ -26,6 +28,13 @@ A TinyMCE editor plugin for Moodle that provides a dialog for inserting ChemJax 
 ## Usage
 
 Once installed, users with the `tiny/chemjax:use` capability can access the ChemJax formula dialog through the TinyMCE editor.
+
+## Privacy and external services
+
+*Find a compound* sends the compound name the author types, from the author's browser, to
+[PubChem](https://pubchem.ncbi.nlm.nih.gov/) (US National Library of Medicine) to fetch the 2-D
+structure. Nothing else is sent and nothing is stored. Switch it off at Site administration >
+Plugins > Text editors > TinyMCE editor > ChemJax (*Compound lookup (PubChem)*).
 
 ## License
 

@@ -95,6 +95,8 @@ class plugininfo extends plugin implements plugin_with_buttons, plugin_with_conf
             'bondlen' => (int)(get_config('filter_chemjax', 'bondlen') ?: \filter_chemjax\text_filter::DEFAULT_BONDLEN),
             'mathjaxurl' => get_config('filter_chemjax', 'mathjaxurl') ?: \filter_chemjax\text_filter::DEFAULT_MATHJAXURL,
             'rendererurl' => (new \moodle_url('/filter/chemjax/renderer.html'))->out(false),
+            // The compound lookup is on unless an administrator switched it off (settings.php).
+            'pubchem' => get_config('tiny_chemjax', 'pubchemlookup') !== '0',
         ];
     }
 }

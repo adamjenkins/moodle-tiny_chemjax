@@ -10,6 +10,11 @@
   30° and relative 60° bonds, a branch (cursor placed inside), a benzene ring, a subscript and a
   positive charge, inserted at the cursor; an empty box gets a `\cjx{}` wrapper first.
 - English and Japanese strings for every new button and label.
+- Find a compound: type a compound name in the dialog and its 2-D structure is fetched from
+  PubChem (pubchem.ncbi.nlm.nih.gov) and written out as editable ChemJax notation. Only the typed
+  name is sent, from the author's browser. Admins can switch it off with the new setting
+  *Compound lookup (PubChem)*; the privacy provider now declares PubChem as an external location.
+- Help: the first example used `#[2]` (a triple bond) for the methyl branch; it is now `-[2]`.
 
 ## 0.1.0 (2026-07-16)
 

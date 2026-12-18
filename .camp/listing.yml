@@ -2,11 +2,20 @@
 # Edit freely and commit; camp ingests this file at each tagged release.
 # Schema: https://camp-registry.org/schema/listing.schema.json
 name: tiny_chemjax
-summary: A TinyMCE editor plugin for Moodle that provides a dialog for inserting ChemJax chemistry notation with live preview support.
+summary: A TinyMCE button for writing ChemJax chemistry notation, with live preview, a template gallery, a snippet palette and a PubChem compound lookup.
 description: |
-  Adds a TinyMCE dialog for inserting ChemJax chemistry notation with a live
-  preview of the rendered formula. Pairs with the `filter_chemjax` text
-  filter, which renders the same notation wherever the content is displayed.
+  Adds a ChemJax button to Moodle's TinyMCE editor that opens a dialog for
+  writing `\cjx{...}` chemistry notation. Requires the `filter_chemjax`
+  text filter, which renders the notation wherever the content is shown.
+
+  - Live preview of the drawing as you type.
+  - Template gallery of ready-made structures to start from.
+  - Snippet palette of common notation pieces to insert at the cursor.
+  - PubChem compound lookup: type a compound name to fetch its structure.
+    The lookup sends the typed name to pubchem.ncbi.nlm.nih.gov (a free
+    public service of the US National Library of Medicine; no account is
+    needed). An administrator can turn the lookup off in the plugin's
+    settings.
 labels:
   # Required disclosure labels — pick all that apply (RFC §4.7):
   #   fully-free | freemium | paid-service | external-account

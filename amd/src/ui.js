@@ -25,8 +25,10 @@
 import ChemjaxModal from 'tiny_chemjax/modal';
 import ModalEvents from 'core/modal_events';
 import Notification from 'core/notification';
-import {getBondlen, getMathjaxUrl, getRendererUrl} from 'tiny_chemjax/options';
+import {getBondlen, getMathjaxUrl, getRendererUrl, isPubchemEnabled} from 'tiny_chemjax/options';
 import {showHelp} from 'tiny_chemjax/helpmodal';
+import {getString} from 'core/str';
+import * as PubChem from 'tiny_chemjax/pubchem';
 
 const DEBOUNCE_MS = 300;
 
@@ -76,6 +78,7 @@ export const handleAction = async(editor) => {
             source: isupdating ? selected : '',
             isupdating,
             rendererurl: getRendererUrl(editor),
+            pubchem: isPubchemEnabled(editor),
         },
     });
 
@@ -128,6 +131,45 @@ export const handleAction = async(editor) => {
         send();
     };
 
+    // PubChem lookup: name -> 2-D structure -> notation, shown in the preview straight away.
+    const compound = root.querySelector('.tiny_chemjax_compound');
+    const status = root.querySelector('.tiny_chemjax_lookupstatus');
+    const lookup = async() => {
+        const name = compound.value.trim();
+        if (name === '') {
+            compound.focus();
+            return;
+        }
+        status.className = 'small mt-1 tiny_chemjax_lookupstatus text-muted';
+        status.textContent = await getString('lookupsearching', 'tiny_chemjax', name);
+        try {
+            const {record, cid} = await PubChem.lookup(name);
+            const tex = PubChem.toCjx(record);
+            if (tex === '') {
+                throw new Error('notfound');
+            }
+            textarea.value = tex;
+            refreshNow();
+            const iupac = PubChem.property(record, 'IUPAC Name', 'Preferred');
+            const formula = PubChem.property(record, 'Molecular Formula');
+            status.className = 'small mt-1 tiny_chemjax_lookupstatus text-success';
+            status.textContent = await getString('lookupfound', 'tiny_chemjax',
+                {name, formula, iupac: iupac || name, cid});
+        } catch (err) {
+            status.className = 'small mt-1 tiny_chemjax_lookupstatus text-danger';
+            status.textContent = await getString(err.message === 'notfound' ? 'lookupnotfound' : 'lookupfailed',
+                'tiny_chemjax', name);
+        }
+    };
+    if (compound) {
+        compound.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                lookup();
+            }
+        });
+    }
+
     root.addEventListener('click', (e) => {
         const templatebutton = e.target.closest('[data-action="template"]');
         const snippetbutton = e.target.closest('[data-action="snippet"]');
@@ -151,6 +193,9 @@ export const handleAction = async(editor) => {
                 editor.selection.setContent(editor.dom.encode(tex));
             }
             modal.destroy();
+        } else if (e.target.closest('[data-action="lookup"]')) {
+            e.preventDefault();
+            lookup();
         } else if (e.target.closest('[data-action="help"]')) {
             e.preventDefault();
             showHelp().catch(Notification.exception);
