@@ -16,6 +16,19 @@ All notable changes to the ChemJax TinyMCE plugin will be documented in this fil
 - "Find a compound": PubChem name lookup that draws the compound as editable ChemJax notation,
   with an admin setting to switch it off and a privacy provider declaring PubChem
 
+- Live notation help: every example drawn, sections for ring shorthand, aromatic rings and wedge
+  bonds, and a "Use this example" button
+- Wedge and hashed bonds from PubChem's stereochemistry in "Find a compound"
+
+### Changed
+
+- The preview is drawn by the ChemJax filter's own engine in the dialog (no iframe, no MathJax 2),
+  with the molecular formula or the reason the notation cannot be drawn
+- The button is shown only where the ChemJax filter is on
+- Hydrogens on end groups found by name are written away from the bond (`HO`, `H_2N`)
+- Requires filter_chemjax 2026121800
+- Help pictures (`pix/fig*.png`) removed; the examples are drawn live
+
 ### Fixed
 
 - Help example 1 used `#[2]` (triple bond) for the methyl branch; now `-[2]`

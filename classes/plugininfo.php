@@ -52,7 +52,9 @@ class plugininfo extends plugin implements plugin_with_buttons, plugin_with_conf
      */
     #[\Override]
     public static function is_enabled(context $context, array $options, array $fpoptions, ?editor $editor = null): bool {
-        return has_capability('tiny/chemjax:use', $context);
+        // Only where the ChemJax filter will draw what the author inserts.
+        return has_capability('tiny/chemjax:use', $context)
+            && array_key_exists('chemjax', filter_get_active_in_context($context));
     }
 
     /**
@@ -92,9 +94,7 @@ class plugininfo extends plugin implements plugin_with_buttons, plugin_with_conf
         ?editor $editor = null
     ): array {
         return [
-            'bondlen' => (int)(get_config('filter_chemjax', 'bondlen') ?: \filter_chemjax\text_filter::DEFAULT_BONDLEN),
-            'mathjaxurl' => get_config('filter_chemjax', 'mathjaxurl') ?: \filter_chemjax\text_filter::DEFAULT_MATHJAXURL,
-            'rendererurl' => (new \moodle_url('/filter/chemjax/renderer.html'))->out(false),
+            'bondlen' => \filter_chemjax\text_filter::bondlen(),
             // The compound lookup is on unless an administrator switched it off (settings.php).
             'pubchem' => get_config('tiny_chemjax', 'pubchemlookup') !== '0',
         ];

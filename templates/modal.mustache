@@ -21,7 +21,7 @@
 
     Classes required for JS:
     * tiny_chemjax_source
-    * tiny_chemjax_preview
+    * tiny_chemjax_preview, tiny_chemjax_previewmessage
 
     Data attributes required for JS:
     * data-action="save", data-action="help"
@@ -33,7 +33,6 @@
     * elementid - unique id prefix for form fields
     * source - initial notation (may be empty)
     * isupdating - whether an existing selection is being edited
-    * rendererurl - URL of the filter_chemjax renderer page
     * pubchem - whether to offer the PubChem compound lookup
 
     Example context (json):
@@ -41,7 +40,6 @@
         "elementid": "exampleId",
         "source": "\\cjx{CH_3 -CH_3}",
         "isupdating": false,
-        "rendererurl": "https://example.com/filter/chemjax/renderer.html",
         "pubchem": true
     }
 }}
@@ -145,8 +143,9 @@
             </div>
             <div class="mb-3">
                 <span class="d-block mb-1">{{#str}} previewlabel, tiny_chemjax {{/str}}</span>
-                <iframe class="tiny_chemjax_preview w-100 border rounded" style="height: 150px;"
-                    src="{{rendererurl}}" title="{{#str}} previewlabel, tiny_chemjax {{/str}}"></iframe>
+                <div class="tiny_chemjax_preview border rounded p-3 text-center" aria-live="polite"
+                    aria-label="{{#str}} previewlabel, tiny_chemjax {{/str}}"></div>
+                <div class="small mt-1 tiny_chemjax_previewmessage" role="status"></div>
             </div>
         </form>
     {{/body}}

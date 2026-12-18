@@ -25,12 +25,13 @@
 import ChemjaxModal from 'tiny_chemjax/modal';
 import ModalEvents from 'core/modal_events';
 import Notification from 'core/notification';
-import {getBondlen, getMathjaxUrl, getRendererUrl, isPubchemEnabled} from 'tiny_chemjax/options';
+import {getBondlen, isPubchemEnabled} from 'tiny_chemjax/options';
+import {draw, segment} from 'filter_chemjax/engine';
 import {showHelp} from 'tiny_chemjax/helpmodal';
-import {getString} from 'core/str';
+import {getString, getStrings} from 'core/str';
 import * as PubChem from 'tiny_chemjax/pubchem';
 
-const DEBOUNCE_MS = 300;
+const DEBOUNCE_MS = 120;
 
 /**
  * Insert a notation snippet at the cursor of the source textarea, replacing any selection.
@@ -77,7 +78,6 @@ export const handleAction = async(editor) => {
             elementid: editor.id,
             source: isupdating ? selected : '',
             isupdating,
-            rendererurl: getRendererUrl(editor),
             pubchem: isPubchemEnabled(editor),
         },
     });
@@ -85,22 +85,52 @@ export const handleAction = async(editor) => {
     const rootJQ = await modal.getRoot();
     const root = rootJQ[0];
     const textarea = root.querySelector('.tiny_chemjax_source');
-    const iframe = root.querySelector('.tiny_chemjax_preview');
+    const preview = root.querySelector('.tiny_chemjax_preview');
+    const message = root.querySelector('.tiny_chemjax_previewmessage');
+    const [errorprefix, formulalabel] = await getStrings([
+        {key: 'previewerror', component: 'tiny_chemjax'},
+        {key: 'formulalabel', component: 'tiny_chemjax'},
+    ]);
 
+    // Draw the notation with the ChemJax engine, straight into the dialog.
     const send = () => {
-        if (textarea.value.trim() !== '') {
-            iframe.contentWindow.postMessage({type: 'chemjax-render', tex: textarea.value}, window.location.origin);
+        preview.textContent = '';
+        message.textContent = '';
+        message.classList.remove('text-danger');
+        const source = textarea.value.trim();
+        if (source === '') {
+            return;
+        }
+        const formulas = [];
+        try {
+            const seg = segment(source.includes('\\cjx') ? source : '\\cjx{' + source + '}');
+            seg.lines.forEach((pieces) => {
+                const line = document.createElement('div');
+                line.className = 'd-flex flex-wrap align-items-center justify-content-center gap-2';
+                pieces.forEach((piece) => {
+                    if (piece.cjx !== undefined) {
+                        const r = draw(piece.cjx, {bondem: 2.2 * getBondlen(editor) / 20});
+                        line.appendChild(r.svg);
+                        if (r.formula) {
+                            formulas.push(r.formula);
+                        }
+                    } else {
+                        const tex = document.createElement('code');
+                        tex.textContent = piece.tex;
+                        line.appendChild(tex);
+                    }
+                });
+                preview.appendChild(line);
+            });
+            if (formulas.length) {
+                message.textContent = formulalabel + ' ' + formulas.join(', ');
+            }
+        } catch (err) {
+            message.textContent = errorprefix + ' ' + err.message;
+            message.classList.add('text-danger');
         }
     };
-
-    iframe.addEventListener('load', () => {
-        iframe.contentWindow.postMessage({
-            type: 'chemjax-config',
-            mathjaxurl: getMathjaxUrl(editor),
-            bondlen: getBondlen(editor),
-        }, window.location.origin);
-        send();
-    });
+    send();
 
     let timer = null;
     textarea.addEventListener('input', () => {
@@ -108,21 +138,8 @@ export const handleAction = async(editor) => {
         timer = setTimeout(send, DEBOUNCE_MS);
     });
 
-    const onHeight = (e) => {
-        if (e.origin === window.location.origin && e.source === iframe.contentWindow
-                && e.data && e.data.type === 'chemjax-height') {
-            iframe.style.height = Math.max(150, e.data.height + 16) + 'px';
-        }
-    };
-    window.addEventListener('message', onHeight);
-
-    // The dialog can close via Save, Cancel, the backdrop, or Escape - core/modal routes all of
-    // those through modal:destroyed (removeOnClose is set in modal.js). Cleaning up there, rather
-    // than only in the save handler below, avoids leaking the window message listener and pending
-    // debounce timer across dialog opens regardless of how the user closed it.
     rootJQ.on(ModalEvents.destroyed, () => {
         clearTimeout(timer);
-        window.removeEventListener('message', onHeight);
     });
 
     // Refresh the preview straight away (templates) or through the debounced path (snippets).
@@ -198,7 +215,11 @@ export const handleAction = async(editor) => {
             lookup();
         } else if (e.target.closest('[data-action="help"]')) {
             e.preventDefault();
-            showHelp().catch(Notification.exception);
+            showHelp((example) => {
+                textarea.value = example;
+                textarea.focus();
+                refreshNow();
+            }).catch(Notification.exception);
         }
     });
 };

@@ -33,12 +33,12 @@
 const PUG = 'https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/';
 
 const SYMBOLS = {
-    1: 'H', 3: 'Li', 5: 'B', 6: 'C', 7: 'N', 8: 'O', 9: 'F', 11: 'Na', 12: 'Mg', 13: 'Al',
-    14: 'Si', 15: 'P', 16: 'S', 17: 'Cl', 19: 'K', 20: 'Ca', 26: 'Fe', 29: 'Cu', 30: 'Zn',
-    34: 'Se', 35: 'Br', 53: 'I',
+    '1': 'H', '3': 'Li', '5': 'B', '6': 'C', '7': 'N', '8': 'O', '9': 'F', '11': 'Na', '12': 'Mg', '13': 'Al',
+    '14': 'Si', '15': 'P', '16': 'S', '17': 'Cl', '19': 'K', '20': 'Ca', '26': 'Fe', '29': 'Cu', '30': 'Zn',
+    '34': 'Se', '35': 'Br', '53': 'I',
 };
 
-const BONDS = {1: '-', 2: '=', 3: '~'};
+const BONDS = {'1': '-', '2': '=', '3': '~'};
 
 /**
  * Fetch a compound's 2-D record by name.
@@ -95,10 +95,29 @@ export const toCjx = (record) => {
         pos[aid] = {x: conformer.x[i], y: conformer.y[i]};
     });
 
-    // Heavy-atom graph; hydrogens only counted.
+    // Stereo bonds of the depiction: PubChem annotation 5 = wedge, 6 = hashed wedge, both
+    // narrow at aid1. A hydrogen drawn with one is kept as an atom, as chemists draw it.
+    const stereo = {};
+    const style = conformer.style || {annotation: [], aid1: [], aid2: []};
+    (style.annotation || []).forEach((ann, i) => {
+        if (ann === 5 || ann === 6) {
+            stereo[style.aid1[i] + '-' + style.aid2[i]] = {narrow: style.aid1[i], hashed: ann === 6};
+            stereo[style.aid2[i] + '-' + style.aid1[i]] = {narrow: style.aid1[i], hashed: ann === 6};
+        }
+    });
+    const keepH = new Set();
+    Object.keys(stereo).forEach((k) => {
+        k.split('-').map(Number).forEach((a) => {
+            if (element[a] === 1) {
+                keepH.add(a);
+            }
+        });
+    });
+
+    // Heavy-atom graph (plus stereo hydrogens); other hydrogens only counted.
     const hcount = {};
     const adj = {};
-    aids.filter((a) => element[a] !== 1).forEach((a) => {
+    aids.filter((a) => element[a] !== 1 || keepH.has(a)).forEach((a) => {
         adj[a] = [];
         hcount[a] = 0;
     });
@@ -106,13 +125,13 @@ export const toCjx = (record) => {
     b.aid1.forEach((a1, i) => {
         const a2 = b.aid2[i];
         const order = b.order[i];
-        if (element[a1] === 1 && adj[a2]) {
+        if (adj[a1] && adj[a2]) {
+            adj[a1].push({to: a2, order, id: i});
+            adj[a2].push({to: a1, order, id: i});
+        } else if (element[a1] === 1 && adj[a2]) {
             hcount[a2]++;
         } else if (element[a2] === 1 && adj[a1]) {
             hcount[a1]++;
-        } else if (adj[a1] && adj[a2]) {
-            adj[a1].push({to: a2, order, id: i});
-            adj[a2].push({to: a1, order, id: i});
         }
     });
     const heavy = Object.keys(adj).map(Number);
@@ -161,7 +180,20 @@ export const toCjx = (record) => {
         if (sym === 'C' && q === 0 && adj[a].length > 0) {
             return '';
         }
-        const hs = h === 0 ? '' : (h === 1 ? 'H' : 'H_' + h);
+        let hs = '';
+        if (h === 1) {
+            hs = 'H';
+        } else if (h > 1) {
+            hs = 'H_' + h;
+        }
+        // Hydrogens go on the side away from the bond, as chemists write them: HO- and H_2N-
+        // when the bond leaves to the right, H_2O and H_2S on their own.
+        const nb = adj[a];
+        const lone = nb.length === 0 && (sym === 'O' || sym === 'S');
+        const leftend = nb.length === 1 && pos[nb[0].to].x - pos[a].x > 0.3 * unit;
+        if (hs && (lone || leftend)) {
+            return hs + sym + qs;
+        }
         return sym + hs + qs;
     };
 
@@ -171,7 +203,12 @@ export const toCjx = (record) => {
         const angle = Math.round(Math.atan2(dy, dx) * 180 / Math.PI);
         const ratio = Math.round(Math.hypot(dx, dy) / unit * 100) / 100;
         const len = Math.abs(ratio - 1) < 0.05 ? '' : ',' + ratio;
-        return (BONDS[e.order] || '-') + '[:' + angle + len + ']';
+        const st = stereo[from + '-' + e.to];
+        let kind = BONDS[e.order] || '-';
+        if (st && e.order === 1) {
+            kind = (st.narrow === from ? '<' : '>') + (st.hashed ? ':' : '');
+        }
+        return kind + '[:' + angle + len + ']';
     };
 
     // 1. Depth-first spanning tree; bonds back to an already placed atom close rings.
@@ -205,8 +242,8 @@ export const toCjx = (record) => {
         const ordered = plain.concat(ringy);
         const last = ordered.pop();
         ordered.forEach((c) => items.push('(' + sub(c) + ')'));
-        // A closing bond ends on \vphantom{X}, as in Miura's own examples: on an empty atom
-        // chemfig3 loses its place and draws the bonds written after the branch from elsewhere.
+        // A closing bond ends on \vphantom{X}, as in Miura's own examples: an empty point that the
+        // engine merges with the ring atom it lands on.
         node.closures.forEach((e) => items.push('(' + bondToken(node.atom, e) + '\\vphantom{X})'));
         if (last) {
             items.push(sub(last));

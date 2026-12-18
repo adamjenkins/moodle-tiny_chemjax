@@ -25,8 +25,6 @@
 import {getPluginOptionName} from 'editor_tiny/options';
 import {pluginName} from 'tiny_chemjax/common';
 
-const rendererUrlName = getPluginOptionName(pluginName, 'rendererurl');
-const mathjaxUrlName = getPluginOptionName(pluginName, 'mathjaxurl');
 const bondlenName = getPluginOptionName(pluginName, 'bondlen');
 const pubchemName = getPluginOptionName(pluginName, 'pubchem');
 
@@ -38,27 +36,9 @@ const pubchemName = getPluginOptionName(pluginName, 'pubchem');
 export const register = (editor) => {
     const registerOption = editor.options.register;
 
-    registerOption(rendererUrlName, {processor: 'string', "default": ''});
-    registerOption(mathjaxUrlName, {processor: 'string', "default": ''});
     registerOption(bondlenName, {processor: 'number', "default": 20});
     registerOption(pubchemName, {processor: 'boolean', "default": false});
 };
-
-/**
- * Get the URL of the ChemJax renderer page, as configured server-side.
- *
- * @param {TinyMCE} editor
- * @returns {string}
- */
-export const getRendererUrl = (editor) => editor.options.get(rendererUrlName);
-
-/**
- * Get the URL of the MathJax library, as configured server-side.
- *
- * @param {TinyMCE} editor
- * @returns {string}
- */
-export const getMathjaxUrl = (editor) => editor.options.get(mathjaxUrlName);
 
 /**
  * Get the default chemfig bond length, as configured server-side.

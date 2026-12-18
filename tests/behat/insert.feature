@@ -4,6 +4,10 @@ Feature: Insert ChemJax notation using the TinyMCE dialog
   As a teacher
   I need to insert ChemJax notation from a dialog with a live preview
 
+  Background:
+    # The button is offered only where the ChemJax filter is on, and the filter installs off.
+    Given the "chemjax" filter is "on"
+
   Scenario: Insert notation into a page activity
     Given the following "courses" exist:
       | fullname | shortname |
@@ -25,20 +29,13 @@ Feature: Insert ChemJax notation using the TinyMCE dialog
     # button can sit in the toolbar overflow, where it is not clickable (2026-12-18).
     When I click on the "Insert > ChemJax formula" menu item for the "Page content" TinyMCE editor
     And I set the field "ChemJax notation" to "\cjx{CH_3 -CH_3}"
+    # The preview is drawn in the dialog by the filter's engine, with the molecular formula.
+    Then "//div[contains(@class, 'tiny_chemjax_preview')]//*[local-name()='svg']" "xpath_element" should exist
+    And I should see "C2H6" in the "ChemJax formula" "dialogue"
     And I click on "Insert" "button" in the "ChemJax formula" "dialogue"
     And I click on "Save and display" "button"
-    # filter_chemjax is active on the test site, so the saved page content is
-    # passed through the filter on display. The filter wraps the notation in
-    # a fallback span and loader.js (its AMD module) swaps that span for a
-    # "filter-chemjax-frame" iframe almost immediately - well before MathJax
-    # itself (loaded from the renderer iframe, same-origin - only the MathJax
-    # library it loads comes from a CDN) has
-    # actually typeset anything. We only assert the notation made it into the
-    # page via the filter's placeholder span in the DOM; we deliberately do
-    # not wait for, or assert on, a completed render - that is filter_chemjax's
-    # own render.feature's job. A DOM-presence check (rather than a visibility
-    # check like "I should see") stays stable even if MathJax finishes fast
-    # and the loader hides the fallback span mid-assertion.
+    # The saved content goes through the filter on display; its loader draws the placeholder
+    # (filter_chemjax's render.feature checks the drawing itself).
     Then "//span[contains(@class, 'filter-chemjax-formula')]" "xpath_element" should exist
 
   Scenario: The help modal opens from the dialog
@@ -48,3 +45,4 @@ Feature: Insert ChemJax notation using the TinyMCE dialog
     When I click on the "ChemJax formula" button for the "Description" TinyMCE editor
     And I click on "Notation help" "button" in the "ChemJax formula" "dialogue"
     Then I should see "How to write ChemJax notation"
+    And "//div[contains(@class, 'tiny_chemjax_help_draw')]//*[local-name()='svg']" "xpath_element" should exist

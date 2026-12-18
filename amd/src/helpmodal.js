@@ -25,25 +25,20 @@
  */
 
 import Modal from 'core/modal';
+import ModalEvents from 'core/modal_events';
 import {getStrings} from 'core/str';
-import Url from 'core/url';
+import {draw} from 'filter_chemjax/engine';
 
-// Section number -> notation-image mapping (pix/figN.png in this plugin). Sections without an
-// illustrative image (02, 03) map to an empty string.
-//
-// Note: the template does *not* use the {{#pix}} mustache helper for these - Moodle's pix
-// helper renders `<img class="icon">`, and Boost's CSS constrains `.icon` to ~16-20px, which
-// makes these illustrative chemical-structure diagrams illegible. Image URLs are resolved here
-// via core/url.imageUrl and rendered as plain <img> tags in help.mustache instead, so our own
-// CSS class controls the size.
+// Sections whose example is drawn live with the ChemJax engine (02 and 03 explain syntax only).
 const SECTIONS = [
-    {n: '01', img: 'fig1'}, {n: '02', img: ''}, {n: '03', img: ''},
-    {n: '04', img: 'fig2'}, {n: '05', img: 'fig3'}, {n: '06', img: 'fig4'},
-    {n: '07', img: 'fig5'}, {n: '08', img: 'fig6'}, {n: '09', img: 'fig7'},
-    {n: '10', img: 'fig8'}, {n: '11', img: 'fig9x'}, {n: '12', img: 'fig10x'},
+    {n: '01', live: true}, {n: '02', live: false}, {n: '03', live: false},
+    {n: '04', live: true}, {n: '05', live: true}, {n: '06', live: true},
+    {n: '07', live: true}, {n: '08', live: true}, {n: '09', live: true},
+    {n: '10', live: true}, {n: '11', live: true}, {n: '12', live: true},
+    {n: '13', live: true}, {n: '14', live: true}, {n: '15', live: true},
 ];
 // Sections that have a body string (others render title + example only).
-const HASBODY = new Set(['02', '03', '10', '12']);
+const HASBODY = new Set(['02', '03', '10', '12', '13', '14', '15']);
 
 class ChemjaxHelpModal extends Modal {
     static TYPE = 'tiny_chemjax/help';
@@ -59,11 +54,13 @@ class ChemjaxHelpModal extends Modal {
 ChemjaxHelpModal.registerModalType();
 
 /**
- * Open the ChemJax notation cheat-sheet modal.
+ * Open the ChemJax notation cheat-sheet: each example drawn live, with a button that puts it
+ * in the editor dialog.
  *
+ * @param {Function} [onUse] called with an example's notation when its "Use" button is pressed
  * @returns {Promise<void>}
  */
-export const showHelp = async() => {
+export const showHelp = async(onUse) => {
     const requests = [];
     SECTIONS.forEach(({n}) => {
         requests.push({key: `help_sec${n}_title`, component: 'tiny_chemjax'});
@@ -74,12 +71,30 @@ export const showHelp = async() => {
     });
     const strings = await getStrings(requests);
     let i = 0;
-    const sections = SECTIONS.map(({n, img}) => {
+    const sections = SECTIONS.map(({n, live}) => {
         const title = strings[i++];
         const example = strings[i++];
         const body = HASBODY.has(n) ? strings[i++] : '';
-        const imgurl = img ? Url.imageUrl(img, 'tiny_chemjax') : '';
-        return {title, example, body, imgurl};
+        return {title, example, body, live, canuse: live && !!onUse};
     });
-    await ChemjaxHelpModal.create({templateContext: {sections}});
+    const modal = await ChemjaxHelpModal.create({templateContext: {sections}});
+    const root = modal.getRoot()[0];
+    root.querySelectorAll('.tiny_chemjax_help_draw[data-notation]').forEach((box) => {
+        const m = /^\\cjx\{([\s\S]*)\}$/.exec(box.dataset.notation.trim());
+        try {
+            const {svg} = draw(m ? m[1] : box.dataset.notation, {bondem: 1.9});
+            box.appendChild(svg);
+        } catch (e) {
+            box.remove();
+        }
+    });
+    root.addEventListener('click', (e) => {
+        const use = e.target.closest('[data-action="useexample"]');
+        if (use && onUse) {
+            e.preventDefault();
+            onUse(use.dataset.example);
+            modal.destroy();
+        }
+    });
+    modal.getRoot().on(ModalEvents.hidden, () => modal.destroy());
 };

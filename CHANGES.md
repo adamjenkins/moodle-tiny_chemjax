@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- The preview is drawn by the ChemJax filter's new engine directly in the dialog (no iframe,
+  no MathJax 2) as you type, with the molecular formula below it, or the reason the notation
+  cannot be drawn yet.
+- Find a compound now keeps PubChem's stereochemistry: wedge and hashed bonds are written as
+  `<` and `<:`. Hydrogens on end groups are written on the side away from the bond (`HO`, `H_2N`).
+- Notation help draws every example live, adds sections for ring shorthand, aromatic rings and
+  wedge bonds, and has a *Use this example* button that puts the example in the dialog. The help
+  pictures (`pix/fig*.png`) are removed.
+- The ChemJax button is shown only where the ChemJax filter is on (test `plugininfo_test`).
+- Japanese translation of help example 2.
+- Requires filter_chemjax 2026121800.
 - Moodle 5.3 is now a supported version (`$plugin->supported = [500, 503]`).
 - Template gallery in the dialog: a row of buttons that replaces the notation with a ready-made
   structure (ethane, ethanol, acetic acid, 3-methylbutanoic acid, benzene, cyclohexane, a skeletal

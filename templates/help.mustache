@@ -28,17 +28,14 @@
     * none
 
     Context variables required for this template:
-    * sections - array of {title, example, body, imgurl}. imgurl is a fully-resolved image
-      URL (or empty string) - resolved in JS via core/url.imageUrl rather than Moodle's pix
-      mustache helper, because that helper renders an img tag with class "icon", which
-      Boost's CSS constrains to icon-scale (~16-20px), too small for these illustrative
-      diagrams.
+    * sections - array of {title, example, body, live, canuse}: live examples are drawn by
+      tiny_chemjax/helpmodal with the ChemJax engine; canuse adds a "Use this example" button.
 
     Example context (json):
     {
         "sections": [
             {"title": "A simple example", "example": "\\cjx{CH_3 -CH_3}", "body": "",
-             "imgurl": "https://example.com/pluginfile.php/1/tiny_chemjax/fig1.png"}
+             "live": true, "canuse": true}
         ]
     }
 }}
@@ -49,10 +46,18 @@
             <p>{{#str}} help_intro, tiny_chemjax {{/str}}</p>
             {{#sections}}
             <section class="mb-4">
-                <h5>{{title}}</h5>
+                <h3 class="h5">{{title}}</h3>
                 <pre class="p-2 bg-light border rounded"><code>{{example}}</code></pre>
                 {{#body}}<div>{{{body}}}</div>{{/body}}
-                {{#imgurl}}<img src="{{imgurl}}" class="tiny_chemjax_help_img img-fluid" alt="{{title}}">{{/imgurl}}
+                {{#live}}
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <div class="tiny_chemjax_help_draw" data-notation="{{example}}"></div>
+                    {{#canuse}}
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-action="useexample"
+                        data-example="{{example}}">{{#str}} useexample, tiny_chemjax {{/str}}</button>
+                    {{/canuse}}
+                </div>
+                {{/live}}
             </section>
             {{/sections}}
         </div>

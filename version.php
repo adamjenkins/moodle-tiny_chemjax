@@ -25,10 +25,10 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version      = 2026071600;
+$plugin->version      = 2026121800;
 $plugin->requires     = 2025041400; // Moodle 5.0.
 $plugin->supported    = [500, 503];
 $plugin->component    = 'tiny_chemjax';
 $plugin->maturity     = MATURITY_BETA;
 $plugin->release      = '0.1.0';
-$plugin->dependencies = ['filter_chemjax' => 2026071600];
+$plugin->dependencies = ['filter_chemjax' => 2026121800];
