@@ -48,6 +48,25 @@ final class plugininfo_test extends \advanced_testcase {
     }
 
     /**
+     * A user without tiny/chemjax:use gets no button, even where the filter is on.
+     */
+    public function test_not_enabled_without_capability(): void {
+        global $CFG, $DB;
+        require_once($CFG->libdir . '/filterlib.php');
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course(['summary' => '']);
+        $context = \context_course::instance($course->id);
+        filter_set_global_state('chemjax', TEXTFILTER_ON);
+        $user = $this->getDataGenerator()->create_and_enrol($course, 'editingteacher');
+        $this->setUser($user);
+        $this->assertTrue(plugininfo::is_enabled($context, [], []));
+
+        $roleid = $DB->get_field('role', 'id', ['shortname' => 'user'], MUST_EXIST);
+        assign_capability('tiny/chemjax:use', CAP_PROHIBIT, $roleid, \context_system::instance()->id, true);
+        $this->assertFalse(plugininfo::is_enabled($context, [], []));
+    }
+
+    /**
      * The editor gets the bond length and the PubChem switch, and nothing about MathJax.
      */
     public function test_configuration(): void {

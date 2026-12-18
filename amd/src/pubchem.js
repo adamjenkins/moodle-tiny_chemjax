@@ -22,8 +22,10 @@
  * skeletal formula (carbons unlabelled), heteroatoms labelled with their hydrogens and charge,
  * ring bonds closed by short branches that end on the ring atom.
  *
- * Only the typed name leaves the site, sent from the author's browser to
- * pubchem.ncbi.nlm.nih.gov; nothing is stored. An administrator can switch the lookup off.
+ * The request goes from the author's browser to pubchem.ncbi.nlm.nih.gov. It carries the typed
+ * name and, as every web request does, the browser's IP address and the site's address (the
+ * Origin header); no cookies and no referrer. Nothing is stored. An administrator can switch the
+ * lookup off.
  *
  * @module      tiny_chemjax/pubchem
  * @copyright   2026 Adam Jenkins <adam@wisecat.net>
@@ -32,11 +34,18 @@
 
 const PUG = 'https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/';
 
-const SYMBOLS = {
-    '1': 'H', '3': 'Li', '5': 'B', '6': 'C', '7': 'N', '8': 'O', '9': 'F', '11': 'Na', '12': 'Mg', '13': 'Al',
-    '14': 'Si', '15': 'P', '16': 'S', '17': 'Cl', '19': 'K', '20': 'Ca', '26': 'Fe', '29': 'Cu', '30': 'Zn',
-    '34': 'Se', '35': 'Br', '53': 'I',
-};
+// Element symbols by atomic number (index 0 unused).
+const SYMBOLS = ('- H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se'
+    + ' Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er'
+    + ' Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No'
+    + ' Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og').split(' ');
+
+// Larger structures than this are refused: the notation would be unreadable and the drawing
+// unhelpful (vitamin B12 has 93 heavy atoms).
+export const MAX_ATOMS = 150;
+
+// A lookup that takes longer than this is abandoned.
+const TIMEOUT_MS = 15000;
 
 const BONDS = {'1': '-', '2': '=', '3': '~'};
 
@@ -44,11 +53,22 @@ const BONDS = {'1': '-', '2': '=', '3': '~'};
  * Fetch a compound's 2-D record by name.
  *
  * @param {string} name compound name, e.g. "aspirin"
+ * @param {AbortSignal} [signal] aborts the request (a newer lookup started, or the dialog closed)
  * @returns {Promise<{record: Object, cid: number}>}
  */
-export const lookup = async(name) => {
+export const lookup = async(name, signal) => {
     const url = PUG + encodeURIComponent(name.trim()) + '/JSON?record_type=2d';
-    const response = await fetch(url, {credentials: 'omit', referrerPolicy: 'no-referrer'});
+    const timeout = new AbortController();
+    const timer = setTimeout(() => timeout.abort(), TIMEOUT_MS);
+    if (signal) {
+        signal.addEventListener('abort', () => timeout.abort());
+    }
+    let response;
+    try {
+        response = await fetch(url, {credentials: 'omit', referrerPolicy: 'no-referrer', signal: timeout.signal});
+    } finally {
+        clearTimeout(timer);
+    }
     if (!response.ok) {
         throw new Error(response.status === 404 ? 'notfound' : 'service');
     }
@@ -74,24 +94,47 @@ export const property = (record, label, name) => {
 };
 
 /**
+ * The parts of a record that toCjx() reads, checked: PubChem's answer is outside data.
+ *
+ * @param {Object} record
+ * @returns {{atoms: Object, coords: Object, conformer: Object}}
+ * @throws {Error} 'unsupported' without a usable 2-D depiction, 'toolarge' past MAX_ATOMS
+ */
+const usable = (record) => {
+    const isarray = (a) => Array.isArray(a);
+    const atoms = record && record.atoms;
+    const coords = record && isarray(record.coords) && record.coords[0];
+    const conformer = coords && isarray(coords.conformers) && coords.conformers[0];
+    if (!atoms || !isarray(atoms.aid) || !isarray(atoms.element) || !coords || !isarray(coords.aid)
+            || !conformer || !isarray(conformer.x) || !isarray(conformer.y)) {
+        throw new Error('unsupported');
+    }
+    if (atoms.element.filter((e) => e !== 1).length > MAX_ATOMS) {
+        throw new Error('toolarge');
+    }
+    return {atoms, coords, conformer};
+};
+
+/**
  * Convert a PubChem 2-D record into \cjx{...} notation.
  *
  * @param {Object} record one PC_Compounds entry with record_type=2d coordinates
  * @returns {string} the notation, or '' if the record has no drawable structure
+ * @throws {Error} 'unsupported' if the record has no usable 2-D depiction, 'toolarge' past MAX_ATOMS
  */
 export const toCjx = (record) => {
-    const aids = record.atoms.aid;
+    const {atoms, coords, conformer} = usable(record);
+    const aids = atoms.aid;
     const element = {};
     aids.forEach((aid, i) => {
-        element[aid] = record.atoms.element[i];
+        element[aid] = atoms.element[i];
     });
     const charge = {};
-    (record.atoms.charge || []).forEach((c) => {
+    (atoms.charge || []).forEach((c) => {
         charge[c.aid] = c.value;
     });
-    const conformer = record.coords[0].conformers[0];
     const pos = {};
-    record.coords[0].aid.forEach((aid, i) => {
+    coords.aid.forEach((aid, i) => {
         pos[aid] = {x: conformer.x[i], y: conformer.y[i]};
     });
 
@@ -173,6 +216,7 @@ export const toCjx = (record) => {
     const unit = lengths.length ? lengths[Math.floor(lengths.length / 2)] : 1;
 
     const label = (a) => {
+        // '?' only for an atomic number past 118.
         const sym = SYMBOLS[element[a]] || '?';
         const h = hcount[a];
         const q = charge[a] || 0;

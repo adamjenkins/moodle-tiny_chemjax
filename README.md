@@ -19,7 +19,7 @@ A TinyMCE editor plugin for Moodle that provides a dialog for writing ChemJax ch
 ## Requirements
 
 - Moodle 5.0 to 5.3
-- ChemJax filter plugin (`filter_chemjax`) of the same release (version 2026121800 or later)
+- ChemJax filter plugin (`filter_chemjax`) 3.0.0 or later (version 2026121801)
 
 ## Installation
 
@@ -35,9 +35,28 @@ Once installed, users with the `tiny/chemjax:use` capability can access the Chem
 
 *Find a compound* sends the compound name the author types, from the author's browser, to
 [PubChem](https://pubchem.ncbi.nlm.nih.gov/) (US National Library of Medicine) to fetch the 2-D
-structure. Nothing else is sent and nothing is stored. Switch it off at Site administration >
+structure. As with any web request, PubChem also sees the author's IP address and, in the
+request's Origin header, this site's address. No cookies, referrer, user name or id are sent, and
+nothing is stored. The lookup is on by default and is offered only in the dialog. A request that
+takes longer than 15 seconds is abandoned, and structures with more than 150 atoms besides
+hydrogen are not drawn. Switch it off at Site administration >
 Plugins > Text editors > TinyMCE editor > ChemJax (*Compound lookup (PubChem)*).
+
+## Credits
+
+This plugin is inspired by the work of **Kenichi Miura** and **Takayuki Matsuki** of Tokyo Kasei
+University, who created ChemJax with a Moodle Association of Japan research grant (MAJ Best
+Innovation award, 2017 and 2018): the ChemJax filter, its notation, and Miura's Atto editor plugin
+`atto_chemjaxpv`, whose dialog, templates and notation help this plugin carries forward to
+TinyMCE. Their work inspired both this plugin and the new version of the
+[ChemJax filter](https://github.com/adamjenkins/moodle-filter_chemjax) that draws what it inserts.
+
+### In memory of Takayuki Matsuki
+
+Takayuki Matsuki was for many years the president of the Moodle Association of Japan. He has since
+passed away. This plugin is dedicated to him, with thanks for his leadership and for his
+dedication and devotion to improving education through Moodle.
 
 ## License
 
-This plugin is licensed under the GPL v3 license.
+GNU GPL v3 or later (http://www.gnu.org/copyleft/gpl.html).

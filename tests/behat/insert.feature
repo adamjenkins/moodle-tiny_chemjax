@@ -46,3 +46,24 @@ Feature: Insert ChemJax notation using the TinyMCE dialog
     And I click on "Notation help" "button" in the "ChemJax formula" "dialogue"
     Then I should see "How to write ChemJax notation"
     And "//div[contains(@class, 'tiny_chemjax_help_draw')]//*[local-name()='svg']" "xpath_element" should exist
+
+  Scenario: Inserting with formatted text selected keeps that text
+    Given the following "courses" exist:
+      | fullname | shortname |
+      | ChemJax  | CJ103     |
+    And the following "activities" exist:
+      | activity | course | idnumber | name       | content                                 | contentformat |
+      | page     | CJ103  | p2       | Keep page  | <p><b>Keep me</b> \cjx{CH_4} after</p>  | 1             |
+    And I log in as "admin"
+    And I change window size to "large"
+    And I am on the "Keep page" "page activity editing" page
+    # The selection holds bold text as well as a formula: it is not a formula to update.
+    And I select the "p" element in position "0" of the "Page content" TinyMCE editor
+    When I click on the "Insert > ChemJax formula" menu item for the "Page content" TinyMCE editor
+    Then the field "ChemJax notation" matches value ""
+    And I set the field "ChemJax notation" to "\cjx{CH_3 -CH_3}"
+    And I click on "Insert" "button" in the "ChemJax formula" "dialogue"
+    And I click on "Save and display" "button"
+    # TinyMCE saves bold as <strong>.
+    Then "//strong[contains(., 'Keep me')]" "xpath_element" should exist
+    And I should see "after"

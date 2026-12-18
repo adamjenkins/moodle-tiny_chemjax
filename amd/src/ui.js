@@ -65,13 +65,28 @@ const insertSnippet = (textarea, snippet, caret, isbond) => {
 };
 
 /**
+ * Is this selected text one ChemJax formula and nothing else (allowing its math delimiters)?
+ *
+ * @param {string} text
+ * @returns {boolean}
+ */
+const isFormulaOnly = (text) => /^\s*(\$\$|\\\(|\\\[)?\s*\\cjx\{[^]*\}\s*(\$\$|\\\)|\\\])?\s*$/.test(text)
+    && (text.match(/\\cjx\{/g) || []).length === 1;
+
+/**
  * Open the ChemJax dialog for the current editor.
  *
  * @param {TinyMCE} editor
  */
 export const handleAction = async(editor) => {
     const selected = editor.selection.getContent({format: 'text'});
-    const isupdating = selected.includes('\\cjx');
+    // Update only when the selection is a formula and nothing else: Update replaces the whole
+    // selection, so a selection that also holds other text or formatting is left alone and the
+    // new formula goes after it.
+    const isupdating = isFormulaOnly(selected);
+    if (!isupdating && !editor.selection.isCollapsed()) {
+        editor.selection.collapse(false);
+    }
 
     const modal = await ChemjaxModal.create({
         templateContext: {
@@ -94,6 +109,9 @@ export const handleAction = async(editor) => {
 
     // Draw the notation with the ChemJax engine, straight into the dialog.
     const send = () => {
+        if (!root.isConnected) {
+            return;
+        }
         preview.textContent = '';
         message.textContent = '';
         message.classList.remove('text-danger');
@@ -138,8 +156,14 @@ export const handleAction = async(editor) => {
         timer = setTimeout(send, DEBOUNCE_MS);
     });
 
-    rootJQ.on(ModalEvents.destroyed, () => {
+    // Core removes the root before it fires ModalEvents.destroyed, so handlers bound to the root
+    // never run; the work below checks root.isConnected instead and the hidden event aborts lookups.
+    let pending = null;
+    rootJQ.on(ModalEvents.hidden, () => {
         clearTimeout(timer);
+        if (pending) {
+            pending.abort();
+        }
     });
 
     // Refresh the preview straight away (templates) or through the debounced path (snippets).
@@ -157,10 +181,19 @@ export const handleAction = async(editor) => {
             compound.focus();
             return;
         }
+        // Only the latest lookup may write: a slower, older answer is abandoned.
+        if (pending) {
+            pending.abort();
+        }
+        const mine = new AbortController();
+        pending = mine;
         status.className = 'small mt-1 tiny_chemjax_lookupstatus text-muted';
         status.textContent = await getString('lookupsearching', 'tiny_chemjax', name);
         try {
-            const {record, cid} = await PubChem.lookup(name);
+            const {record, cid} = await PubChem.lookup(name, mine.signal);
+            if (pending !== mine || !root.isConnected) {
+                return;
+            }
             const tex = PubChem.toCjx(record);
             if (tex === '') {
                 throw new Error('notfound');
@@ -173,9 +206,18 @@ export const handleAction = async(editor) => {
             status.textContent = await getString('lookupfound', 'tiny_chemjax',
                 {name, formula, iupac: iupac || name, cid});
         } catch (err) {
+            if (pending !== mine || !root.isConnected) {
+                return;
+            }
+            const keys = {notfound: 'lookupnotfound', unsupported: 'lookupunsupported', toolarge: 'lookuptoolarge',
+                AbortError: 'lookuptimeout'};
             status.className = 'small mt-1 tiny_chemjax_lookupstatus text-danger';
-            status.textContent = await getString(err.message === 'notfound' ? 'lookupnotfound' : 'lookupfailed',
-                'tiny_chemjax', name);
+            status.textContent = await getString(keys[err.message] || keys[err.name] || 'lookupfailed', 'tiny_chemjax',
+                {name, max: PubChem.MAX_ATOMS});
+        } finally {
+            if (pending === mine) {
+                pending = null;
+            }
         }
     };
     if (compound) {

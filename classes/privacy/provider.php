@@ -38,7 +38,8 @@ use core_privacy\local\metadata\collection;
 class provider implements \core_privacy\local\metadata\provider {
     /**
      * Describe the data this plugin sends out. Nothing is stored; the compound lookup sends the
-     * name the author types, from the author's browser, to PubChem.
+     * name the author types from the author's browser to PubChem, and the browser's request also
+     * reveals its IP address and this site's address (Origin header).
      *
      * @param collection $collection
      * @return collection
@@ -46,6 +47,8 @@ class provider implements \core_privacy\local\metadata\provider {
     public static function get_metadata(collection $collection): collection {
         $collection->add_external_location_link('pubchem', [
             'compoundname' => 'privacy:metadata:pubchem:compoundname',
+            'ipaddress' => 'privacy:metadata:pubchem:ipaddress',
+            'siteaddress' => 'privacy:metadata:pubchem:siteaddress',
         ], 'privacy:metadata:pubchem');
         return $collection;
     }

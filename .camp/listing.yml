@@ -12,12 +12,19 @@ description: |
   - Template gallery of ready-made structures to start from.
   - Snippet palette of common notation pieces to insert at the cursor.
   - PubChem compound lookup: type a compound name to fetch its structure.
-    The lookup sends the typed name to pubchem.ncbi.nlm.nih.gov (a free
-    public service of the US National Library of Medicine; no account is
-    needed). An administrator can turn the lookup off in the plugin's
-    settings.
+    The author's browser sends the typed name to pubchem.ncbi.nlm.nih.gov
+    (a free public service of the US National Library of Medicine; no
+    account is needed), which, like any website, also sees the browser's
+    IP address and the site's address. An administrator can turn the
+    lookup off in the plugin's settings.
   - Wedge and hashed bonds from PubChem's stereochemistry.
   - Notation help with every example drawn live and a button to use it.
+
+  Inspired by the ChemJax work of Kenichi Miura and Takayuki Matsuki of
+  Tokyo Kasei University, including Miura's Atto editor plugin. Dedicated
+  to the memory of Takayuki Matsuki, for many years the president of the
+  Moodle Association of Japan, with thanks for his leadership and his
+  devotion to improving education through Moodle.
 labels:
   # Required disclosure labels — pick all that apply (RFC §4.7):
   #   fully-free | freemium | paid-service | external-account

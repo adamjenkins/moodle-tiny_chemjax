@@ -52,7 +52,7 @@
                 <label for="{{elementid}}_tiny_chemjax_compound">{{#str}} lookuplabel, tiny_chemjax {{/str}}</label>
                 <div class="input-group">
                     <input type="text" class="form-control tiny_chemjax_compound" id="{{elementid}}_tiny_chemjax_compound"
-                        placeholder="{{#str}} lookupplaceholder, tiny_chemjax {{/str}}" autocomplete="off"
+                        placeholder="{{#cleanstr}} lookupplaceholder, tiny_chemjax {{/cleanstr}}" autocomplete="off"
                         aria-describedby="{{elementid}}_tiny_chemjax_lookuphelp {{elementid}}_tiny_chemjax_lookupstatus">
                     <button type="button" class="btn btn-primary" data-action="lookup">
                         <i class="icon fa fa-magnifying-glass fa-fw" aria-hidden="true"></i>{{#str}} lookupbutton, tiny_chemjax {{/str}}
@@ -104,38 +104,38 @@
                     aria-controls="{{elementid}}_tiny_chemjax_source">
                     <button type="button" class="btn btn-sm btn-outline-secondary font-monospace" data-action="snippet"
                         data-snippet="-" data-bond="1" title="-"
-                        aria-label="{{#str}} snippet_single, tiny_chemjax {{/str}}">-</button>
+                        aria-label="{{#cleanstr}} snippet_single, tiny_chemjax {{/cleanstr}}">-</button>
                     <button type="button" class="btn btn-sm btn-outline-secondary font-monospace" data-action="snippet"
                         data-snippet="=" data-bond="1" title="="
-                        aria-label="{{#str}} snippet_double, tiny_chemjax {{/str}}">=</button>
+                        aria-label="{{#cleanstr}} snippet_double, tiny_chemjax {{/cleanstr}}">=</button>
                     <button type="button" class="btn btn-sm btn-outline-secondary font-monospace" data-action="snippet"
                         data-snippet="~" data-bond="1" title="~"
-                        aria-label="{{#str}} snippet_triple, tiny_chemjax {{/str}}">~</button>
+                        aria-label="{{#cleanstr}} snippet_triple, tiny_chemjax {{/cleanstr}}">~</button>
                     <button type="button" class="btn btn-sm btn-outline-secondary font-monospace" data-action="snippet"
                         data-snippet="-[2]" data-bond="1" title="-[2]"
-                        aria-label="{{#str}} snippet_up, tiny_chemjax {{/str}}">-[2]</button>
+                        aria-label="{{#cleanstr}} snippet_up, tiny_chemjax {{/cleanstr}}">-[2]</button>
                     <button type="button" class="btn btn-sm btn-outline-secondary font-monospace" data-action="snippet"
                         data-snippet="-[6]" data-bond="1" title="-[6]"
-                        aria-label="{{#str}} snippet_down, tiny_chemjax {{/str}}">-[6]</button>
+                        aria-label="{{#cleanstr}} snippet_down, tiny_chemjax {{/cleanstr}}">-[6]</button>
                     <button type="button" class="btn btn-sm btn-outline-secondary font-monospace" data-action="snippet"
                         data-snippet="-[:30]" data-bond="1" title="-[:30]"
-                        aria-label="{{#str}} snippet_abs30, tiny_chemjax {{/str}}">-[:30]</button>
+                        aria-label="{{#cleanstr}} snippet_abs30, tiny_chemjax {{/cleanstr}}">-[:30]</button>
                     <button type="button" class="btn btn-sm btn-outline-secondary font-monospace" data-action="snippet"
                         data-snippet="-[::60]" data-bond="1" title="-[::60]"
-                        aria-label="{{#str}} snippet_rel60, tiny_chemjax {{/str}}">-[::60]</button>
+                        aria-label="{{#cleanstr}} snippet_rel60, tiny_chemjax {{/cleanstr}}">-[::60]</button>
                     <button type="button" class="btn btn-sm btn-outline-secondary font-monospace" data-action="snippet"
                         data-snippet="()" data-caret="1" data-bond="1" title="()"
-                        aria-label="{{#str}} snippet_branch, tiny_chemjax {{/str}}">( )</button>
+                        aria-label="{{#cleanstr}} snippet_branch, tiny_chemjax {{/cleanstr}}">( )</button>
                     <button type="button" class="btn btn-sm btn-outline-secondary font-monospace" data-action="snippet"
                         data-snippet="-[:-30] =[::60] -[::60] =[::60] -[::60] =[::60]" data-bond="1"
                         title="-[:-30] =[::60] -[::60] =[::60] -[::60] =[::60]"
-                        aria-label="{{#str}} snippet_benzene, tiny_chemjax {{/str}}">&#x232C;</button>
+                        aria-label="{{#cleanstr}} snippet_benzene, tiny_chemjax {{/cleanstr}}">&#x232C;</button>
                     <button type="button" class="btn btn-sm btn-outline-secondary font-monospace" data-action="snippet"
                         data-snippet="_{}" data-caret="2" title="_{}"
-                        aria-label="{{#str}} snippet_subscript, tiny_chemjax {{/str}}">x<sub>n</sub></button>
+                        aria-label="{{#cleanstr}} snippet_subscript, tiny_chemjax {{/cleanstr}}">x<sub>n</sub></button>
                     <button type="button" class="btn btn-sm btn-outline-secondary font-monospace" data-action="snippet"
                         data-snippet="^{+}" title="^{+}"
-                        aria-label="{{#str}} snippet_charge, tiny_chemjax {{/str}}">x<sup>+</sup></button>
+                        aria-label="{{#cleanstr}} snippet_charge, tiny_chemjax {{/cleanstr}}">x<sup>+</sup></button>
                 </div>
                 <label for="{{elementid}}_tiny_chemjax_source">{{#str}} notationlabel, tiny_chemjax {{/str}}</label>
                 <textarea class="form-control tiny_chemjax_source" id="{{elementid}}_tiny_chemjax_source"
@@ -144,7 +144,7 @@
             <div class="mb-3">
                 <span class="d-block mb-1">{{#str}} previewlabel, tiny_chemjax {{/str}}</span>
                 <div class="tiny_chemjax_preview border rounded p-3 text-center" aria-live="polite"
-                    aria-label="{{#str}} previewlabel, tiny_chemjax {{/str}}"></div>
+                    aria-label="{{#cleanstr}} previewlabel, tiny_chemjax {{/cleanstr}}"></div>
                 <div class="small mt-1 tiny_chemjax_previewmessage" role="status"></div>
             </div>
         </form>

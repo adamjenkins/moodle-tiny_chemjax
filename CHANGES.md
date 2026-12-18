@@ -1,6 +1,6 @@
 # ChemJax TinyMCE Plugin - Changes
 
-## Unreleased
+## 0.2.0 (2026-12-18)
 
 - The preview is drawn by the ChemJax filter's new engine directly in the dialog (no iframe,
   no MathJax 2) as you type, with the molecular formula below it, or the reason the notation
@@ -12,7 +12,7 @@
   pictures (`pix/fig*.png`) are removed.
 - The ChemJax button is shown only where the ChemJax filter is on (test `plugininfo_test`).
 - Japanese translation of help example 2.
-- Requires filter_chemjax 2026121800.
+- Requires filter_chemjax 3.0.0 (2026121801).
 - Moodle 5.3 is now a supported version (`$plugin->supported = [500, 503]`).
 - Template gallery in the dialog: a row of buttons that replaces the notation with a ready-made
   structure (ethane, ethanol, acetic acid, 3-methylbutanoic acid, benzene, cyclohexane, a skeletal
@@ -26,14 +26,17 @@
   name is sent, from the author's browser. Admins can switch it off with the new setting
   *Compound lookup (PubChem)*; the privacy provider now declares PubChem as an external location.
 - Help: the first example used `#[2]` (a triple bond) for the methyl branch; it is now `-[2]`.
-
-## 0.1.0 (2026-07-16)
-
-Initial TinyMCE rewrite of the legacy Atto ChemJax plugin. This version scaffolds the plugin structure with:
-
-- TinyMCE plugin interface implementation
-- ChemJax formula dialog with live preview
-- Integration with the ChemJax filter for rendering
-- Multi-language support (English, Japanese)
-- Capability-based access control
-- Privacy provider implementation
+- Find a compound draws every element: atoms outside a list of 22 elements (platinum in
+  cisplatin, silver, arsenic, cobalt) were drawn as "?".
+- Find a compound tells apart "not found", "no 2-D structure ChemJax can draw", "too large" (more
+  than 150 atoms besides hydrogen) and "no answer in time" (15 seconds); an unusable record was
+  reported as "PubChem could not be reached".
+- Only the latest lookup fills the dialog: a slower answer to an earlier search no longer
+  overwrites it, and closing the dialog cancels a running lookup.
+- Update no longer replaces formatted text around a formula: it updates the selection only when
+  the selection is one formula; otherwise the new formula goes after the selection.
+- Privacy: the help text, the setting, the privacy provider and this README now say that PubChem
+  also sees the author's IP address and the site's address, as with any web request.
+- Strings shown inside attributes (placeholder, button labels) are escaped (`{{#cleanstr}}`).
+- The README credits Kenichi Miura and Takayuki Matsuki, whose ChemJax inspired this plugin, and
+  is dedicated to the memory of Takayuki Matsuki.
