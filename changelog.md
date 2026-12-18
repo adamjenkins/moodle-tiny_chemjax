@@ -12,7 +12,7 @@ All notable changes to the ChemJax TinyMCE plugin will be documented in this fil
   refreshes the preview
 - Bond and snippet palette that inserts at the cursor: single, double and triple bonds, up and
   down bonds, a 30° bond, a relative 60° bond, a branch, a benzene ring, a subscript and a charge
-- English and Japanese strings for the new controls
+- English strings for the new controls
 - "Find a compound": PubChem name lookup that draws the compound as editable ChemJax notation,
   with an admin setting to switch it off and a privacy provider declaring PubChem
 - Live notation help: every example drawn, sections for ring shorthand, aromatic rings and wedge
@@ -22,6 +22,10 @@ All notable changes to the ChemJax TinyMCE plugin will be documented in this fil
   than 150 atoms besides hydrogen), and a lookup with no answer in 15 seconds
 - README credits for Kenichi Miura and Takayuki Matsuki, and a dedication to the memory of
   Takayuki Matsuki
+
+### Removed
+
+- The Japanese language pack (`lang/ja`), kept for contribution through AMOS
 
 ### Changed
 

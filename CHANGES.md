@@ -11,7 +11,6 @@
   wedge bonds, and has a *Use this example* button that puts the example in the dialog. The help
   pictures (`pix/fig*.png`) are removed.
 - The ChemJax button is shown only where the ChemJax filter is on (test `plugininfo_test`).
-- Japanese translation of help example 2.
 - Requires filter_chemjax 3.0.0 (2026121801).
 - Moodle 5.3 is now a supported version (`$plugin->supported = [500, 503]`).
 - Template gallery in the dialog: a row of buttons that replaces the notation with a ready-made
@@ -20,7 +19,9 @@
 - Bond and snippet palette above the notation box: single, double and triple bonds, up, down,
   30° and relative 60° bonds, a branch (cursor placed inside), a benzene ring, a subscript and a
   positive charge, inserted at the cursor; an empty box gets a `\cjx{}` wrapper first.
-- English and Japanese strings for every new button and label.
+- English strings for every new button and label.
+- The Japanese language pack is no longer shipped in the plugin (only English, as the Moodle
+  Plugins directory asks); it is kept for contribution through AMOS, Moodle's translation tool.
 - Find a compound: type a compound name in the dialog and its 2-D structure is fetched from
   PubChem (pubchem.ncbi.nlm.nih.gov) and written out as editable ChemJax notation. Only the typed
   name is sent, from the author's browser. Admins can switch it off with the new setting
