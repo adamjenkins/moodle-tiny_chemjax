@@ -21,7 +21,9 @@ Feature: Insert ChemJax notation using the TinyMCE dialog
     # core's editor_tiny/plugins/h5p behat coverage of the same edit form).
     And I change window size to "large"
     And I am on the "Chem page" "page activity editing" page
-    When I click on the "ChemJax formula" button for the "Page content" TinyMCE editor
+    # The Insert menu entry, not the toolbar button: on a site with many editor plugins the
+    # button can sit in the toolbar overflow, where it is not clickable (2026-12-18).
+    When I click on the "Insert > ChemJax formula" menu item for the "Page content" TinyMCE editor
     And I set the field "ChemJax notation" to "\cjx{CH_3 -CH_3}"
     And I click on "Insert" "button" in the "ChemJax formula" "dialogue"
     And I click on "Save and display" "button"

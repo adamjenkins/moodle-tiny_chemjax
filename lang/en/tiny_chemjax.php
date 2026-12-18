@@ -18,7 +18,8 @@
  * English language strings for ChemJax TinyMCE plugin.
  *
  * @package    tiny_chemjax
- * @copyright  2018 Kenichi Miura, 2026 TinyMCE rewrite
+ * @copyright  2018 Kenichi Miura (miura-k@tokyo-kasei.ac.jp)
+ * @copyright  2026 Adam Jenkins <adam@wisecat.net>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -60,4 +61,27 @@ $string['notationlabel'] = 'ChemJax notation';
 $string['pluginname'] = 'ChemJax';
 $string['previewlabel'] = 'Preview';
 $string['privacy:metadata'] = 'The ChemJax TinyMCE plugin does not store any personal data.';
+$string['snippet_abs30'] = 'Bond at 30°';
+$string['snippet_benzene'] = 'Benzene ring';
+$string['snippet_branch'] = 'Branch (cursor goes inside the brackets)';
+$string['snippet_charge'] = 'Positive charge';
+$string['snippet_double'] = 'Double bond';
+$string['snippet_down'] = 'Bond pointing down (270°)';
+$string['snippet_rel60'] = 'Bond turned 60° from the previous bond';
+$string['snippet_single'] = 'Single bond';
+$string['snippet_subscript'] = 'Subscript';
+$string['snippet_triple'] = 'Triple bond';
+$string['snippet_up'] = 'Bond pointing up (90°)';
+$string['snippetslabel'] = 'Insert at the cursor';
+$string['template_aceticacid'] = 'Acetic acid';
+$string['template_benzene'] = 'Benzene';
+$string['template_cyclohexane'] = 'Cyclohexane';
+$string['template_ethane'] = 'Ethane';
+$string['template_ethanol'] = 'Ethanol';
+$string['template_methylbutanoicacid'] = '3-Methylbutanoic acid';
+$string['template_ring'] = 'Ring structure example';
+$string['template_skeletal'] = 'Skeletal formula example';
+$string['template_tryptophan'] = 'Tryptophan';
+$string['templateshelp'] = 'Choosing a template replaces the notation below.';
+$string['templateslabel'] = 'Templates';
 $string['update'] = 'Update';

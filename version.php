@@ -18,7 +18,8 @@
  * TinyMCE ChemJax plugin version details.
  *
  * @package    tiny_chemjax
- * @copyright  2018 Kenichi Miura, 2026 TinyMCE rewrite
+ * @copyright  2018 Kenichi Miura (miura-k@tokyo-kasei.ac.jp)
+ * @copyright  2026 Adam Jenkins <adam@wisecat.net>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -26,7 +27,7 @@ defined('MOODLE_INTERNAL') || die();
 
 $plugin->version      = 2026071600;
 $plugin->requires     = 2025041400; // Moodle 5.0.
-$plugin->supported    = [500, 502];
+$plugin->supported    = [500, 503];
 $plugin->component    = 'tiny_chemjax';
 $plugin->maturity     = MATURITY_BETA;
 $plugin->release      = '0.1.0';

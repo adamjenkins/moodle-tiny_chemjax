@@ -25,6 +25,9 @@
 
     Data attributes required for JS:
     * data-action="save", data-action="help"
+    * data-action="template" with data-formula (replaces the notation)
+    * data-action="snippet" with data-snippet, optional data-caret (cursor offset inside the
+      snippet) and data-bond (a bond token, separated from the previous atom by a space)
 
     Context variables required for this template:
     * elementid - unique id prefix for form fields
@@ -45,6 +48,80 @@
     {{$body}}
         <form class="mform" id="{{uniqid}}">
             <div class="mb-3">
+                <span class="d-block mb-1" id="{{elementid}}_tiny_chemjax_templateslabel">{{#str}} templateslabel, tiny_chemjax {{/str}}</span>
+                <div class="d-flex gap-1 flex-wrap tiny_chemjax_templates" role="group"
+                    aria-labelledby="{{elementid}}_tiny_chemjax_templateslabel"
+                    aria-describedby="{{elementid}}_tiny_chemjax_templateshelp">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-action="template"
+                        data-formula="\cjx{CH_3 -CH_3}"
+                        title="\cjx{CH_3 -CH_3}">{{#str}} template_ethane, tiny_chemjax {{/str}}</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-action="template"
+                        data-formula="\cjx{CH_3CH_2 -[:-90,,3]OH}"
+                        title="\cjx{CH_3CH_2 -[:-90,,3]OH}">{{#str}} template_ethanol, tiny_chemjax {{/str}}</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-action="template"
+                        data-formula="\cjx{CH_3 -C (=[2]O) -OH}"
+                        title="\cjx{CH_3 -C (=[2]O) -OH}">{{#str}} template_aceticacid, tiny_chemjax {{/str}}</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-action="template"
+                        data-formula="\cjx{CH_3 -CH (-[2]CH_3) -CH_2 -C (=[:60]O) -[:-60]O -H}"
+                        title="\cjx{CH_3 -CH (-[2]CH_3) -CH_2 -C (=[:60]O) -[:-60]O -H}">{{#str}} template_methylbutanoicacid, tiny_chemjax {{/str}}</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-action="template"
+                        data-formula="\cjx{-[:-30] =[::60] -[::60] =[::60] -[::60] =[::60]}"
+                        title="\cjx{-[:-30] =[::60] -[::60] =[::60] -[::60] =[::60]}">{{#str}} template_benzene, tiny_chemjax {{/str}}</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-action="template"
+                        data-formula="\cjx{-[:-30] -[::60] -[::60] -[::60] -[::60] -[::60]}"
+                        title="\cjx{-[:-30] -[::60] -[::60] -[::60] -[::60] -[::60]}">{{#str}} template_cyclohexane, tiny_chemjax {{/str}}</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-action="template"
+                        data-formula="\cjx{-[:-30] -[::60] (=[2]O) -[::-60] =[::60] (-[::60]) -[::-60]}"
+                        title="\cjx{-[:-30] -[::60] (=[2]O) -[::-60] =[::60] (-[::60]) -[::-60]}">{{#str}} template_skeletal, tiny_chemjax {{/str}}</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-action="template"
+                        data-formula="\cjx{H2C (-[-2,,2,2]H2C -[0]CH2 -[2]CH2) -CH2}"
+                        title="\cjx{H2C (-[-2,,2,2]H2C -[0]CH2 -[2]CH2) -CH2}">{{#str}} template_ring, tiny_chemjax {{/str}}</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-action="template"
+                        data-formula="\cjx{\vphantom{X} =[:-30] -[::60] (-[:-18]NH -[::72,,1] =[::72] (-[::-72]CH2 -[2]CH (-[4]H2N\phantom{X}\phantom{X}) -[0]COOH) -[::72]) =[::60] -[::60] =[::60] -[::60]}"
+                        title="\cjx{\vphantom{X} =[:-30] -[::60] (-[:-18]NH -[::72,,1] =[::72] (-[::-72]CH2 -[2]CH (-[4]H2N\phantom{X}\phantom{X}) -[0]COOH) -[::72]) =[::60] -[::60] =[::60] -[::60]}">{{#str}} template_tryptophan, tiny_chemjax {{/str}}</button>
+                </div>
+                <small class="form-text text-muted" id="{{elementid}}_tiny_chemjax_templateshelp">{{#str}} templateshelp, tiny_chemjax {{/str}}</small>
+            </div>
+            <div class="mb-3">
+                <span class="d-block mb-1" id="{{elementid}}_tiny_chemjax_snippetslabel">{{#str}} snippetslabel, tiny_chemjax {{/str}}</span>
+                <div class="d-flex gap-1 flex-wrap mb-2 tiny_chemjax_snippets" role="group"
+                    aria-labelledby="{{elementid}}_tiny_chemjax_snippetslabel"
+                    aria-controls="{{elementid}}_tiny_chemjax_source">
+                    <button type="button" class="btn btn-sm btn-outline-secondary font-monospace" data-action="snippet"
+                        data-snippet="-" data-bond="1" title="-"
+                        aria-label="{{#str}} snippet_single, tiny_chemjax {{/str}}">-</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary font-monospace" data-action="snippet"
+                        data-snippet="=" data-bond="1" title="="
+                        aria-label="{{#str}} snippet_double, tiny_chemjax {{/str}}">=</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary font-monospace" data-action="snippet"
+                        data-snippet="~" data-bond="1" title="~"
+                        aria-label="{{#str}} snippet_triple, tiny_chemjax {{/str}}">~</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary font-monospace" data-action="snippet"
+                        data-snippet="-[2]" data-bond="1" title="-[2]"
+                        aria-label="{{#str}} snippet_up, tiny_chemjax {{/str}}">-[2]</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary font-monospace" data-action="snippet"
+                        data-snippet="-[6]" data-bond="1" title="-[6]"
+                        aria-label="{{#str}} snippet_down, tiny_chemjax {{/str}}">-[6]</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary font-monospace" data-action="snippet"
+                        data-snippet="-[:30]" data-bond="1" title="-[:30]"
+                        aria-label="{{#str}} snippet_abs30, tiny_chemjax {{/str}}">-[:30]</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary font-monospace" data-action="snippet"
+                        data-snippet="-[::60]" data-bond="1" title="-[::60]"
+                        aria-label="{{#str}} snippet_rel60, tiny_chemjax {{/str}}">-[::60]</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary font-monospace" data-action="snippet"
+                        data-snippet="()" data-caret="1" data-bond="1" title="()"
+                        aria-label="{{#str}} snippet_branch, tiny_chemjax {{/str}}">( )</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary font-monospace" data-action="snippet"
+                        data-snippet="-[:-30] =[::60] -[::60] =[::60] -[::60] =[::60]" data-bond="1"
+                        title="-[:-30] =[::60] -[::60] =[::60] -[::60] =[::60]"
+                        aria-label="{{#str}} snippet_benzene, tiny_chemjax {{/str}}">&#x232C;</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary font-monospace" data-action="snippet"
+                        data-snippet="_{}" data-caret="2" title="_{}"
+                        aria-label="{{#str}} snippet_subscript, tiny_chemjax {{/str}}">x<sub>n</sub></button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary font-monospace" data-action="snippet"
+                        data-snippet="^{+}" title="^{+}"
+                        aria-label="{{#str}} snippet_charge, tiny_chemjax {{/str}}">x<sup>+</sup></button>
+                </div>
                 <label for="{{elementid}}_tiny_chemjax_source">{{#str}} notationlabel, tiny_chemjax {{/str}}</label>
                 <textarea class="form-control tiny_chemjax_source" id="{{elementid}}_tiny_chemjax_source"
                     rows="4" spellcheck="false">{{source}}</textarea>

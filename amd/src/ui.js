@@ -17,7 +17,8 @@
  * Tiny ChemJax UI: the dialog with a live renderer preview, and insert/edit.
  *
  * @module      tiny_chemjax/ui
- * @copyright   2018 Kenichi Miura, 2026 TinyMCE rewrite
+ * @copyright   2018 Kenichi Miura (miura-k@tokyo-kasei.ac.jp)
+ * @copyright   2026 Adam Jenkins <adam@wisecat.net>
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -28,6 +29,37 @@ import {getBondlen, getMathjaxUrl, getRendererUrl} from 'tiny_chemjax/options';
 import {showHelp} from 'tiny_chemjax/helpmodal';
 
 const DEBOUNCE_MS = 300;
+
+/**
+ * Insert a notation snippet at the cursor of the source textarea, replacing any selection.
+ *
+ * An empty textarea first gets a \cjx{} wrapper so the snippet lands inside it. A bond token
+ * typed straight after an atom gets a separating space, as the notation expects ("CH_3 -CH_3").
+ *
+ * @param {HTMLTextAreaElement} textarea
+ * @param {String} snippet The text to insert.
+ * @param {Number} caret Cursor offset within the snippet after inserting; -1 puts it at the end.
+ * @param {Boolean} isbond Whether the snippet is a bond token (may need a leading space).
+ */
+const insertSnippet = (textarea, snippet, caret, isbond) => {
+    if (textarea.value.trim() === '') {
+        textarea.value = '\\cjx{}';
+        textarea.setSelectionRange(5, 5);
+    }
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const before = textarea.value.slice(0, start);
+    let text = snippet;
+    let offset = caret >= 0 ? caret : snippet.length;
+    if (isbond && before !== '' && !/[\s{(]$/.test(before)) {
+        text = ' ' + text;
+        offset += 1;
+    }
+    textarea.setRangeText(text, start, end, 'end');
+    const pos = start + offset;
+    textarea.focus();
+    textarea.setSelectionRange(pos, pos);
+};
 
 /**
  * Open the ChemJax dialog for the current editor.
@@ -90,8 +122,28 @@ export const handleAction = async(editor) => {
         window.removeEventListener('message', onHeight);
     });
 
+    // Refresh the preview straight away (templates) or through the debounced path (snippets).
+    const refreshNow = () => {
+        clearTimeout(timer);
+        send();
+    };
+
     root.addEventListener('click', (e) => {
-        if (e.target.closest('[data-action="save"]')) {
+        const templatebutton = e.target.closest('[data-action="template"]');
+        const snippetbutton = e.target.closest('[data-action="snippet"]');
+        if (templatebutton) {
+            e.preventDefault();
+            textarea.value = templatebutton.dataset.formula;
+            textarea.focus();
+            textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+            refreshNow();
+        } else if (snippetbutton) {
+            e.preventDefault();
+            insertSnippet(textarea, snippetbutton.dataset.snippet,
+                parseInt(snippetbutton.dataset.caret ?? '-1', 10), snippetbutton.dataset.bond === '1');
+            // Reuse the debounced preview path the keyboard input uses.
+            textarea.dispatchEvent(new Event('input', {bubbles: true}));
+        } else if (e.target.closest('[data-action="save"]')) {
             e.preventDefault();
             const tex = textarea.value.trim();
             if (tex !== '') {

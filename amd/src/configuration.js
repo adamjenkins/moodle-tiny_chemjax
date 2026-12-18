@@ -23,7 +23,8 @@
  * any toolbar or menu string and so could never appear in the editor UI.
  *
  * @module      tiny_chemjax/configuration
- * @copyright   2018 Kenichi Miura, 2026 TinyMCE rewrite
+ * @copyright   2018 Kenichi Miura (miura-k@tokyo-kasei.ac.jp)
+ * @copyright   2026 Adam Jenkins <adam@wisecat.net>
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 

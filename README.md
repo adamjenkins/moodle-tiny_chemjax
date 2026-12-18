@@ -6,11 +6,15 @@ A TinyMCE editor plugin for Moodle that provides a dialog for inserting ChemJax 
 
 - Insert chemistry notation using ChemJax syntax directly into text editors
 - Live preview of rendered chemistry formulas
+- Template gallery: start from a ready-made structure (ethane, ethanol, acetic acid,
+  3-methylbutanoic acid, benzene, cyclohexane, a skeletal formula, a ring, tryptophan)
+- Bond and snippet palette: insert single, double and triple bonds, angled bonds, a branch,
+  a benzene ring, a subscript or a charge at the cursor, with the preview updating as you go
 - Integration with the ChemJax filter for consistent rendering across Moodle
 
 ## Requirements
 
-- Moodle 5.0 or later
+- Moodle 5.0 to 5.3
 - ChemJax filter plugin version 2.0.0 or later
 
 ## Installation

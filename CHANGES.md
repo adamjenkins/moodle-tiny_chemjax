@@ -1,5 +1,16 @@
 # ChemJax TinyMCE Plugin - Changes
 
+## Unreleased
+
+- Moodle 5.3 is now a supported version (`$plugin->supported = [500, 503]`).
+- Template gallery in the dialog: a row of buttons that replaces the notation with a ready-made
+  structure (ethane, ethanol, acetic acid, 3-methylbutanoic acid, benzene, cyclohexane, a skeletal
+  formula, a ring and tryptophan) and refreshes the preview at once.
+- Bond and snippet palette above the notation box: single, double and triple bonds, up, down,
+  30° and relative 60° bonds, a branch (cursor placed inside), a benzene ring, a subscript and a
+  positive charge, inserted at the cursor; an empty box gets a `\cjx{}` wrapper first.
+- English and Japanese strings for every new button and label.
+
 ## 0.1.0 (2026-07-16)
 
 Initial TinyMCE rewrite of the legacy Atto ChemJax plugin. This version scaffolds the plugin structure with:

@@ -18,7 +18,8 @@
  * Japanese language strings for ChemJax TinyMCE plugin.
  *
  * @package    tiny_chemjax
- * @copyright  2018 Kenichi Miura, 2026 TinyMCE rewrite
+ * @copyright  2018 Kenichi Miura (miura-k@tokyo-kasei.ac.jp)
+ * @copyright  2026 Adam Jenkins <adam@wisecat.net>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -60,4 +61,27 @@ $string['notationlabel'] = 'ChemJax記法';
 $string['pluginname'] = 'ChemJax';
 $string['previewlabel'] = 'プレビュー';
 $string['privacy:metadata'] = 'ChemJax TinyMCEプラグインは個人データを保存しません。';
+$string['snippet_abs30'] = '30° の結合';
+$string['snippet_benzene'] = 'ベンゼン環';
+$string['snippet_branch'] = '枝分かれ（カーソルは括弧の中に入ります）';
+$string['snippet_charge'] = '正電荷';
+$string['snippet_double'] = '二重結合';
+$string['snippet_down'] = '下向きの結合（270°）';
+$string['snippet_rel60'] = '前の結合から 60° 回転した結合';
+$string['snippet_single'] = '単結合';
+$string['snippet_subscript'] = '下付き文字';
+$string['snippet_triple'] = '三重結合';
+$string['snippet_up'] = '上向きの結合（90°）';
+$string['snippetslabel'] = 'カーソル位置に挿入';
+$string['template_aceticacid'] = '酢酸';
+$string['template_benzene'] = 'ベンゼン';
+$string['template_cyclohexane'] = 'シクロヘキサン';
+$string['template_ethane'] = 'エタン';
+$string['template_ethanol'] = 'エタノール';
+$string['template_methylbutanoicacid'] = '3-メチルブタン酸';
+$string['template_ring'] = '環状構造の例';
+$string['template_skeletal'] = '骨格式の例';
+$string['template_tryptophan'] = 'トリプトファン';
+$string['templateshelp'] = 'テンプレートを選ぶと、下の記法が置き換えられます。';
+$string['templateslabel'] = 'テンプレート';
 $string['update'] = '更新';
